@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Il mazzo del giorno</title>
-  <meta name="description" content="Una partita al giorno: la prossima carta sarà più alta o più bassa? Al primo errore è finita. Quante carte riesci a superare?">
+  <!-- Fino all'8/12/2026 si gioca ancora il gioco di prima (ieri.html). Per provare questo prima: ?prova&nuovo -->
+  <script>
+    (function () {
+      var d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
+      if (d < "2026-12-09" && !new URLSearchParams(location.search).has("nuovo")) location.replace("ieri.html" + location.search);
+    })();
+  </script>
+  <meta name="description" content="Una partita al giorno: 9 mazzetti scoperti, scegli quello giusto e indovina se la prossima carta sarà più alta o più bassa. Riesci a finire il mazzo?">
   <meta property="og:title" content="Il mazzo del giorno · La Statistica Dietro Le Cose">
-  <meta property="og:description" content="Più alta o più bassa? Un mazzo al giorno, uguale per tutti.">
+  <meta property="og:description" content="9 mazzetti, più alta o più bassa? Un mazzo al giorno, uguale per tutti.">
   <meta name="theme-color" content="#EAF0F4">
   <link rel="icon" type="image/png" href="../icona.png">
   <link rel="stylesheet" href="../stile.css">
@@ -23,44 +30,45 @@
 
     <!-- 1. REGOLE -->
     <section id="inizio" class="scheda">
-      <!-- chi ha già giocato vede solo questo: le regole le conosce -->
+      <!-- chi ha già giocato con i mazzetti vede solo questo -->
       <div id="bentornato" hidden>
         <p class="serie" id="serieInizio"></p>
-        <p>Stesse regole di sempre: più alta o più bassa, al primo errore è finita.</p>
+        <p id="frase-regole">Stesse regole: scegli un mazzetto, più alta o più bassa. Se sbagli il mazzetto si copre.</p>
         <button type="button" class="link" id="mostraRegole" aria-expanded="false" aria-controls="regole">Rileggi le regole</button>
       </div>
+      <p class="novita-gioco" id="novitaGioco" hidden><b>Il gioco è cambiato:</b> da oggi si gioca con 9 mazzetti.</p>
       <div id="regole">
-        <p>Un mazzo da 52 carte, <b>uguale per tutti</b> e diverso ogni giorno.</p>
-        <p>La prima carta si gira da sola. Tu devi dire se la prossima sarà <b>più alta o più bassa</b>.</p>
+        <p>Un mazzo da 52 carte, <b>uguale per tutti</b> e diverso ogni giorno. Sul tavolo trovi <b>9 mazzetti scoperti</b>.</p>
+        <p>Scegli un mazzetto e di' se la prossima carta del mazzo sarà <b>più alta o più bassa</b> di quella in cima. La carta finisce sopra quel mazzetto.</p>
         <ul class="regole">
-          <li>L'asso vale 1, il re vale 13.</li>
-          <li>Se esce una carta uguale sei salvo e vai avanti.</li>
-          <li>Al primo errore la partita finisce.</li>
+          <li>L'asso vale 1, il re vale 13. Se esce una carta uguale sei salvo.</li>
+          <li>Se indovini, il mazzetto resta scoperto: puoi continuare lì o cambiare.</li>
+          <li>Se sbagli, quel mazzetto si copre.</li>
+          <li>La partita finisce quando il mazzo è finito o quando tutti i mazzetti sono coperti.</li>
           <li><b>Hai una sola partita al giorno.</b></li>
         </ul>
-        <p>Il tuo punteggio è il numero di carte che superi.</p>
+        <p>Ogni carta indovinata vale 1 punto. Se <b>finisci il mazzo</b> prendi 3 punti in più, e 1 punto per ogni mazzetto ancora scoperto.</p>
       </div>
-      <button type="button" class="bottone largo" id="inizia">Gira la prima carta</button>
+      <button type="button" class="bottone largo" id="inizia">Scopri i 9 mazzetti</button>
       <p class="errore-campo" id="erroreInizio" role="alert" hidden>Non riesco a prendere il mazzo di oggi: controlla la connessione e riprova.</p>
     </section>
 
     <!-- 2. LA PARTITA -->
     <section id="partita" hidden>
-      <div class="tavolo" id="tavolo">
-        <div class="mucchio" aria-hidden="true"><div class="dorso"></div></div>
-        <div class="carta" id="carta" role="img" aria-label="Carta coperta"></div>
-        <div class="punteggio">
-          <strong id="punti">0</strong>
-          <span id="puntiTesto">carte superate</span>
-          <span id="rimaste">51 da girare</span>
+      <div class="tavolo nove" id="tavolo">
+        <div class="stato">
+          <div class="mucchio piccolo" aria-hidden="true"><div class="dorso"></div></div>
+          <span id="rimaste" class="rimaste">43 nel mazzo</span>
+          <span class="punteggio-riga"><strong id="punti">0</strong> <span id="puntiTesto">indovinate</span></span>
         </div>
+        <div class="mazzetti" id="mazzetti" role="group" aria-label="I 9 mazzetti"></div>
       </div>
 
       <p class="messaggio" id="messaggio" role="status">&nbsp;</p>
 
       <div class="comandi">
-        <button type="button" class="bottone scelta" id="su" disabled><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/></svg>Più alta</button>
         <button type="button" class="bottone scelta" id="giu" disabled><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 13l-6 6"/><path d="M6 13l6 6"/></svg>Più bassa</button>
+        <button type="button" class="bottone scelta" id="su" disabled><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/></svg>Più alta</button>
       </div>
 
       <div class="uscite">
@@ -76,6 +84,7 @@
     <section id="risultato" class="scheda" hidden>
       <p class="gia-giocato" id="giaGiocato" hidden>Hai già giocato il mazzo di oggi.</p>
       <p class="numero-grande" id="titoloRisultato" tabindex="-1"><strong id="rPunti"></strong><span id="rPuntiTesto"></span></p>
+      <p class="conto" id="conto"></p>
       <p class="nuovo-record" id="nuovoRecord" hidden>Nuovo record</p>
       <p class="racconto" id="racconto"></p>
       <p class="probabilita" id="probabilita" hidden></p>
@@ -136,10 +145,12 @@
         <button type="button" class="bottone chiaro largo" id="prova" hidden>Nuovo mazzo di prova</button>
       </div>
     </section>
+    <p class="crediti">Figure delle carte: Dmitry Fomin, <a href="https://commons.wikimedia.org/wiki/User:Dmitry_Fomin">Wikimedia Commons</a> (dominio pubblico).</p>
   </main>
 
   <script src="../server.js"></script>
   <script src="logica.js"></script>
-  <script src="gioco.js"></script>
+  <script src="mazzetti-logica.js"></script>
+  <script src="mazzetti.js"></script>
 </body>
 </html>
